@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Budget Planner</title>
+  <script src="https://cdn.jsdelivr.net/npm/react@18.2.0/umd/react.development.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/react-dom@18.2.0/umd/react-dom.development.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/babel-standalone@7.22.9/babel.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center">
+  <div id="root"></div>
+  <script type="text/babel">
+    function BudgetPlanner() {
+      const [transactions, setTransactions] = React.useState([]);
+      const [description, setDescription] = React.useState('');
+      const [amount, setAmount] = React.useState('');
+      const [type, setType] = React.useState('income');
+
+      const addTransaction = () => {
+        if (description.trim() && amount && !isNaN(amount) && Number(amount) > 0) {
+          setTransactions([...transactions, { id: Date.now(), description, amount: Number(amount), type }]);
+          setDescription('');
+          setAmount('');
+        }
+      };
+
+      const calculateBalance = () => {
+        return transactions.reduce((acc, t) => {
+          return t.type === 'income' ? acc + t.amount : acc - t.amount;
+        }, 0);
+      };
+
+      const totalIncome = transactions
+        .filter(t => t.type === 'income')
+        .reduce((acc, t) => acc + t.amount, 0);
+
+      const totalExpenses = transactions
+        .filter(t => t.type === 'expense')
+        .reduce((acc, t) => acc + t.amount, 0);
+
+      return (
+        <div className="w-full max-w-lg p-6 bg-white rounded-lg shadow-lg">
+          <h1 className="text-2xl font-bold mb-4 text-center">Budget Planner</h1>
+          <div className="mb-4">
+            <input
+              type="text"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Description"
+              className="w-full p-2 mb-2 border rounded-lg"
+            />
+            <input
+              type="number"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              placeholder="Amount"
+              className="w-full p-2 mb-2 border rounded-lg"
+            />
+            <select
+              value={type}
+              onChange={(e) => setType(e.target.value)}
+              className="w-full p-2 mb-2 border rounded-lg"
+            >
+              <option value="income">Income</option>
+              <option value="expense">Expense</option>
+            </select>
+            <button
+              onClick={addTransaction}
+              className="w-full p-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600"
+            >
+              Add Transaction
+            </button>
+          </div>
+          <div className="mb-4">
+            <p className="text-lg">Balance: ${calculateBalance().toFixed(2)}</p>
+            <p className="text-sm text-green-600">Income: ${totalIncome.toFixed(2)}</p>
+            <p className="text-sm text-red-600">Expenses: ${totalExpenses.toFixed(2)}</p>
+          </div>
+          <ul className="max-h-64 overflow-y-auto">
+            {transactions.map(t => (
+              <li
+                key={t.id}
+                className={`p-2 border-b ${t.type === 'income' ? 'text-green-600' : 'text-red-600'}`}
+              >
+                {t.description}: ${t.amount.toFixed(2)} ({t.type})
+              </li>
+            ))}
+          </ul>
+        </div>
+      );
+    }
+
+    ReactDOM.render(<BudgetPlanner />, document.getElementById('root'));
+  </script>
+</body>
+</html>
